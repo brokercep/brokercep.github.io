@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sizin için seçilen daireler</title>
+<meta property="og:title" content="Sizin için seçilen daireler">
+<meta property="og:description" content="Fotoğraflar, video ve tüm detaylar burada.">
+<style>
+  :root { --l:#16324F; --la:#2A5379; --a:#E0A43A; --z:#F4F6F9; --y:#1A2433; --s:#6B7687; --c:#E3E7ED; --w:#1FA855; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:var(--z); color:var(--y); }
+  header { background:var(--l); color:#fff; padding:18px 16px 22px; }
+  .ofis { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--a); font-weight:700; }
+  .danisman { display:flex; align-items:center; gap:12px; margin-top:14px; }
+  .av { width:54px; height:54px; border-radius:50%; object-fit:cover; background:var(--la); display:flex; align-items:center; justify-content:center; color:var(--a); font-weight:800; font-size:22px; flex:none; }
+  .danisman b { display:block; font-size:17px; }
+  .danisman span { color:#C9D6E5; font-size:13px; }
+  h1 { font-size:21px; margin:16px 0 0; line-height:1.3; }
+  .mesaj { background:rgba(255,255,255,.1); border-radius:12px; padding:10px 12px; margin-top:12px; font-size:15px; line-height:1.45; white-space:pre-wrap; }
+  main { max-width:680px; margin:0 auto; padding:14px 12px 110px; }
+  .kart { background:#fff; border-radius:16px; overflow:hidden; margin-bottom:16px; border:1px solid var(--c); box-shadow:0 2px 8px rgba(22,50,79,.06); }
+  .foto { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; background:var(--c); position:relative; }
+  .foto::-webkit-scrollbar { display:none; }
+  .foto img { width:100%; flex:none; aspect-ratio:4/3; object-fit:cover; scroll-snap-align:start; }
+  .sayac { position:absolute; right:10px; margin-top:-34px; background:rgba(0,0,0,.55); color:#fff; font-size:12px; padding:3px 9px; border-radius:10px; }
+  .ic { padding:14px; }
+  .rozet { display:inline-block; font-size:12px; font-weight:700; padding:3px 8px; border-radius:8px; background:#16324F14; color:var(--l); margin-right:6px; }
+  .yer { color:var(--s); font-size:13px; margin-top:8px; }
+  h2 { font-size:18px; margin:4px 0 0; }
+  .fiyat { color:var(--l); font-size:24px; font-weight:800; margin-top:6px; }
+  .bilgi { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  .bilgi div { background:var(--z); border-radius:10px; padding:8px; text-align:center; }
+  .bilgi small { display:block; color:var(--s); font-size:11px; }
+  .bilgi b { font-size:14px; }
+  .aciklama { font-size:15px; line-height:1.5; margin-top:12px; white-space:pre-wrap; }
+  video { width:100%; margin-top:12px; border-radius:12px; background:#000; max-height:420px; }
+  .ilgi { display:block; width:100%; margin-top:14px; padding:13px; border-radius:12px; border:1.5px solid var(--w); color:var(--w); background:#fff; font-size:16px; font-weight:700; text-align:center; text-decoration:none; }
+  .alt { position:fixed; left:0; right:0; bottom:0; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); background:linear-gradient(transparent, var(--z) 30%); }
+  .wa { display:flex; align-items:center; justify-content:center; gap:8px; max-width:680px; margin:0 auto; background:var(--w); color:#fff; padding:15px; border-radius:14px; font-size:17px; font-weight:800; text-decoration:none; box-shadow:0 4px 14px rgba(31,168,85,.35); }
+  .bos { text-align:center; padding:60px 20px; color:var(--s); }
+  .bos b { display:block; color:var(--y); font-size:18px; margin-bottom:8px; }
+  footer { text-align:center; color:var(--s); font-size:12px; padding:8px 0 20px; }
+</style>
+</head>
+<body>
+<div id="app"><div class="bos">Yükleniyor…</div></div>
+<script>
+(function () {
+  var URL_ = 'https://ryytuivetlgfqunstprc.supabase.co';
+  var KEY = 'sb_publishable_HOPWyZCpSRNCVOYo2NJcfA_XpPrnTGN';
+  var app = document.getElementById('app');
+  var kod = (new URLSearchParams(location.search).get('k') || location.pathname.split('/').filter(Boolean).pop() || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+
+  function rpc(ad, govde) {
+    return fetch(URL_ + '/rest/v1/rpc/' + ad, {
+      method: 'POST', keepalive: true,
+      headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY },
+      body: JSON.stringify(govde || {})
+    }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function sayi(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function medya(y) { return /^https?:\/\//.test(y) ? y : URL_ + '/storage/v1/object/public/media/' + y.split('/').map(encodeURIComponent).join('/'); }
+  function tel(t) { var d = String(t || '').replace(/\D/g, ''); if (!d) return ''; if (d.length === 10) d = '90' + d; if (d.length === 11 && d[0] === '0') d = '9' + d; return d; }
+  function bos(b, a) { app.innerHTML = '<div class="bos"><b>' + esc(b) + '</b>' + esc(a || '') + '</div>'; }
+
+  // Cihaz kimliği (aynı kişi mi, başkasına mı iletti — anlamak için)
+  var cihaz;
+  try { cihaz = localStorage.getItem('bc_cihaz'); if (!cihaz) { cihaz = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('bc_cihaz', cihaz); } }
+  catch (e) { cihaz = 'x' + Math.random().toString(36).slice(2); }
+
+  var gorunum = null, sure = 0, video = false, wa = false, sonDaire = null, son = Date.now();
+  function say() { var n = Date.now(); if (!document.hidden) sure += (n - son) / 1000; son = n; }
+  function gonder() {
+    say();
+    if (gorunum) rpc('update_view', { p_view: gorunum, p_seconds: Math.round(sure), p_video: video, p_whatsapp: wa, p_listing: sonDaire });
+  }
+  document.addEventListener('visibilitychange', function () { say(); if (document.hidden) gonder(); });
+  setInterval(gonder, 15000);
+
+  if (!kod) return bos('Bağlantı eksik', 'Size gönderilen linki tam olarak açın.');
+
+  rpc('get_share', { p_code: kod }).then(function (v) {
+    if (!v) return bos('Bu bağlantı artık geçerli değil', 'Danışmanınızdan yeni bir link isteyebilirsiniz.');
+    rpc('record_view', { p_code: kod, p_device: cihaz }).then(function (id) { gorunum = id; });
+
+    var ag = v.agent || {}, of = v.office || {}, telNo = tel(ag.phone);
+    var liste = v.listings || [];
+    document.title = (of.name || 'Emlak') + ' — sizin için seçilen daireler';
+    function waLink(metin) { return telNo ? 'https://wa.me/' + telNo + '?text=' + encodeURIComponent(metin) : '#'; }
+    var ilkHarf = esc(String(ag.name || '?').trim().charAt(0).toLocaleUpperCase('tr'));
+
+    var h = '<header><div class="ofis">' + esc(of.name || '') + '</div>' +
+      '<div class="danisman">' + (ag.avatar_url ? '<img class="av" src="' + esc(medya(ag.avatar_url)) + '" alt="">' : '<div class="av">' + ilkHarf + '</div>') +
+      '<div><b>' + esc(ag.name || '') + '</b><span>Gayrimenkul danışmanınız</span></div></div>' +
+      '<h1>' + (v.customer ? esc(v.customer) + ', sizin' : 'Sizin') + ' için seçtiğim ' + (liste.length > 1 ? liste.length + ' daire' : 'daire') + '</h1>' +
+      (v.message ? '<div class="mesaj">' + esc(v.message) + '</div>' : '') + '</header><main>';
+
+    if (!liste.length) h += '<div class="bos"><b>Bu daireler artık müsait değil</b>Yeni seçenekler için danışmanınıza yazın.</div>';
+    liste.forEach(function (d) {
+      var fotolar = (d.media || []).filter(function (m) { return m.kind === 'photo'; });
+      var vid = (d.media || []).filter(function (m) { return m.kind === 'video'; })[0];
+      var ozellik = [['Oda', d.rooms], ['Alan', d.area_m2 ? d.area_m2 + ' m²' : ''], ['Kat', d.floor],
+        ['Bina yaşı', d.building_age != null ? d.building_age : ''], ['Aidat', d.dues ? sayi(d.dues) + ' ₺' : ''],
+        ['Eşyalı', d.furnished ? 'Evet' : 'Hayır'], ['Site içi', d.in_complex ? 'Evet' : 'Hayır']]
+        .filter(function (x) { return x[1] !== '' && x[1] != null; });
+      var para = { TRY: '₺', USD: '$', EUR: '€' }[d.currency] || d.currency || '₺';
+      h += '<div class="kart" data-id="' + esc(d.id) + '">';
+      if (fotolar.length) {
+        h += '<div class="foto">' + fotolar.map(function (m, i) { return '<img loading="' + (i ? 'lazy' : 'eager') + '" src="' + esc(medya(m.path)) + '" alt="">'; }).join('') + '</div>' +
+          (fotolar.length > 1 ? '<div style="position:relative;height:0"><span class="sayac">' + fotolar.length + ' fotoğraf · kaydırın ›</span></div>' : '');
+      }
+      h += '<div class="ic"><span class="rozet">' + (d.deal_type === 'kiralik' ? 'Kiralık' : 'Satılık') + '</span>' +
+        '<h2>' + esc(d.title) + '</h2>' +
+        '<div class="fiyat">' + sayi(d.price) + ' ' + esc(para) + (d.deal_type === 'kiralik' ? ' <small style="font-size:14px;color:#6B7687">/ay</small>' : '') + '</div>' +
+        '<div class="yer">📍 ' + esc([d.neighborhood, d.district].filter(Boolean).join(', ')) + ', İstanbul</div>' +
+        '<div class="bilgi">' + ozellik.map(function (x) { return '<div><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>' +
+        (d.description ? '<div class="aciklama">' + esc(d.description) + '</div>' : '') +
+        (vid ? '<video controls playsinline preload="metadata" src="' + esc(medya(vid.path)) + '"></video>' : '') +
+        (telNo ? '<a class="ilgi" target="_blank" rel="noopener" data-wa="1" href="' + esc(waLink('Merhaba ' + (ag.name || '') + ', "' + d.title + '" ilanıyla ilgileniyorum. Görmek istiyorum.')) + '">Bu daireyle ilgileniyorum</a>' : '') +
+        '</div></div>';
+    });
+    h += '<footer>' + esc(of.name || '') + ' · BrokerCep</footer></main>';
+    if (telNo) h += '<div class="alt"><a class="wa" target="_blank" rel="noopener" data-wa="1" href="' + esc(waLink('Merhaba ' + (ag.name || '') + ', gönderdiğiniz daireleri inceledim.')) + '">💬 WhatsApp’tan yazın</a></div>';
+    app.innerHTML = h;
+
+    app.querySelectorAll('video').forEach(function (el) { el.addEventListener('play', function () { video = true; gonder(); }); });
+    app.querySelectorAll('[data-wa]').forEach(function (el) {
+      el.addEventListener('click', function () { wa = true; var k = el.closest('.kart'); if (k) sonDaire = k.getAttribute('data-id'); gonder(); });
+    });
+    // Hangi daireye en son bakıldı
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) sonDaire = e.target.getAttribute('data-id'); }); }, { threshold: 0.6 });
+      app.querySelectorAll('.kart').forEach(function (k) { io.observe(k); });
+    }
+  });
+})();
+</script>
+</body>
+</html>
